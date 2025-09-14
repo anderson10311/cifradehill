@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Cifra de Hill</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .matrix-input {
+            width: 100%;
+            padding: 0.5rem;
+            text-align: center;
+            border-radius: 0.375rem;
+            border: 1px solid #D1D5DB;
+            font-size: 1rem;
+            -moz-appearance: textfield; /* Firefox */
+        }
+        .matrix-input::-webkit-outer-spin-button,
+        .matrix-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .matrix-output {
+             background-color: #F3F4F6;
+        }
+        /* Estilos para a animação de corações */
+        .heart {
+            position: absolute;
+            bottom: -2rem; /* Começa fora da tela */
+            animation-name: rise;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+            opacity: 0;
+            color: red;
+        }
+        @keyframes rise {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-start justify-center min-h-full py-8 px-4">
+    <div id="app-container" class="bg-white p-6 rounded-xl shadow-lg w-full sm:max-w-md space-y-6">
+        
+        <!-- Título -->
+        <div class="text-center">
+            <h1 class="text-2xl font-bold text-gray-800">Calculadora</h1>
+            <h1 class="text-2xl font-bold text-gray-800">3-Cifra de Hill</h1>
+            <p class="text-sm text-gray-500 mt-1">Com esta aplicação, você terá à disposição tudo o que precisa para seguir as etapas e codificar mensagens usando a Cifra de Hill 3×3.</p>
+        </div>
+
+        <!-- Etapa 4: Matriz Invertível -->
+        <section id="etapa4">
+            <h2 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4">ETAPA 4: Verificar se a matriz é invertível (mod 26)</h2>
+            <div class="space-y-4">
+                <p class="text-sm text-gray-600">Preencha a matriz 3x3 para verificar se ela possui uma inversa em módulo 26.</p>
+                <div class="matrix-grid">
+                    <input type="number" class="matrix-input" id="m4_00">
+                    <input type="number" class="matrix-input" id="m4_01">
+                    <input type="number" class="matrix-input" id="m4_02">
+                    <input type="number" class="matrix-input" id="m4_10">
+                    <input type="number" class="matrix-input" id="m4_11">
+                    <input type="number" class="matrix-input" id="m4_12">
+                    <input type="number" class="matrix-input" id="m4_20">
+                    <input type="number" class="matrix-input" id="m4_21">
+                    <input type="number" class="matrix-input" id="m4_22">
+                </div>
+                <button id="checkInvertibleBtn" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Verificar Matriz</button>
+                <div id="invertibleResult" class="text-center p-3 rounded-lg text-sm font-medium" hidden></div>
+            </div>
+        </section>
+
+        <!-- Etapa 6: Calcular Inversa -->
+        <section id="etapa6">
+            <h2 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4">ETAPA 6: Calcular a Matriz Inversa</h2>
+            <div class="space-y-4">
+                 <p class="text-sm text-gray-600">Preencha a matriz 3x3 para calcular sua inversa (mod 26).</p>
+                <div class="grid grid-cols-2 gap-4 items-center">
+                    <div>
+                        <p class="text-center text-gray-600 mb-2">Matriz Original (A)</p>
+                        <div class="matrix-grid">
+                            <input type="number" class="matrix-input" id="m6_00">
+                            <input type="number" class="matrix-input" id="m6_01">
+                            <input type="number" class="matrix-input" id="m6_02">
+                            <input type="number" class="matrix-input" id="m6_10">
+                            <input type="number" class="matrix-input" id="m6_11">
+                            <input type="number" class="matrix-input" id="m6_12">
+                            <input type="number" class="matrix-input" id="m6_20">
+                            <input type="number" class="matrix-input" id="m6_21">
+                            <input type="number" class="matrix-input" id="m6_22">
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-center text-gray-600 mb-2">Matriz Inversa (A⁻¹)</p>
+                        <div class="matrix-grid" id="inverseMatrixResult">
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                            <input type="text" class="matrix-input matrix-output" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div id="inverseResultStatus" class="text-center p-3 rounded-lg text-sm font-medium" hidden></div>
+                <div class="flex space-x-2">
+                    <button id="calcInverseBtn" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Calcular</button>
+                    <button id="clearInverseBtn" class="w-full bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors">Limpar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Etapa 7: Produto de Matrizes -->
+        <section id="etapa7">
+            <h2 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4">ETAPA 7: Produto de Matrizes (mod 26)</h2>
+            <div class="space-y-4">
+                <p class="text-sm text-gray-600">Calcule o produto de uma matriz 3x3 por uma matriz 3x1 (vetor).</p>
+                <div class="flex items-center justify-around space-x-2">
+                    <!-- Matriz A -->
+                    <div class="matrix-grid">
+                        <input type="number" class="matrix-input" id="m7_A00">
+                        <input type="number" class="matrix-input" id="m7_A01">
+                        <input type="number" class="matrix-input" id="m7_A02">
+                        <input type="number" class="matrix-input" id="m7_A10">
+                        <input type="number" class="matrix-input" id="m7_A11">
+                        <input type="number" class="matrix-input" id="m7_A12">
+                        <input type="number" class="matrix-input" id="m7_A20">
+                        <input type="number" class="matrix-input" id="m7_A21">
+                        <input type="number" class="matrix-input" id="m7_A22">
+                    </div>
+                    <span class="text-xl font-semibold text-gray-600">×</span>
+                    <!-- Matriz B -->
+                    <div class="matrix-grid" style="grid-template-columns: 1fr;">
+                        <input type="number" class="matrix-input" id="m7_B00">
+                        <input type="number" class="matrix-input" id="m7_B10">
+                        <input type="number" class="matrix-input" id="m7_B20">
+                    </div>
+                    <span class="text-xl font-semibold text-gray-600">=</span>
+                    <!-- Matriz Resultado -->
+                    <div class="matrix-grid" style="grid-template-columns: 1fr;">
+                        <input type="text" class="matrix-input matrix-output" id="m7_R00" readonly>
+                        <input type="text" class="matrix-input matrix-output" id="m7_R10" readonly>
+                        <input type="text" class="matrix-input matrix-output" id="m7_R20" readonly>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="calcProductBtn" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Calcular</button>
+                    <button id="clearProductBtn" class="w-full bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors">Limpar</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Apêndice: Decodificar -->
+        <section id="apendice">
+            <h2 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4 flex items-center">
+                APÊNDICE: Decodificar Mensagem
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2 text-gray-600" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2H7V7a3 3 0 015.905-.75 1 1 0 001.937-.5A5.002 5.002 0 0010 2z" />
+                </svg>
+            </h2>
+            <div class="space-y-4">
+                <div class="w-full">
+                    <label for="encodedMessage" class="block text-sm font-medium text-gray-700 mb-1">Mensagem Codificada</label>
+                    <textarea id="encodedMessage" rows="3" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600 mb-2">Matriz de Decodificação (Inversa da Chave)</p>
+                     <div class="matrix-grid">
+                        <input type="number" class="matrix-input" id="mD_00">
+                        <input type="number" class="matrix-input" id="mD_01">
+                        <input type="number" class="matrix-input" id="mD_02">
+                        <input type="number" class="matrix-input" id="mD_10">
+                        <input type="number" class="matrix-input" id="mD_11">
+                        <input type="number" class="matrix-input" id="mD_12">
+                        <input type="number" class="matrix-input" id="mD_20">
+                        <input type="number" class="matrix-input" id="mD_21">
+                        <input type="number" class="matrix-input" id="mD_22">
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="decodeBtn" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Decodificar</button>
+                    <button id="clearDecodeBtn" class="w-full bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors">Limpar</button>
+                </div>
+                <div>
+                    <label for="decodedMessage" class="block text-sm font-medium text-gray-700 mb-1">Mensagem Decodificada</label>
+                    <div id="decodedMessage" class="w-full p-3 bg-gray-100 border border-gray-300 rounded-lg min-h-[4rem] font-mono tracking-wider"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Créditos -->
+        <div class="border-t text-center pt-6">
+            <p class="text-sm text-gray-500">&copy; 2025 - Desenvolvido por Anderson da Costa Santos | UFPB</p>
+        </div>
+
+    </div>
+
+    <!-- Container para a animação de corações -->
+    <div id="hearts-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Funções Auxiliares de Matriz e Aritmética Modular ---
+            const getMatrixValues = (prefix, rows, cols) => {
+                const matrix = [];
+                for (let i = 0; i < rows; i++) {
+                    matrix[i] = [];
+                    for (let j = 0; j < cols; j++) {
+                        const input = document.getElementById(`${prefix}${i}${j}`);
+                        const value = parseFloat(input.value);
+                        if (isNaN(value)) {
+                            alert(`Por favor, preencha todos os campos da matriz. O campo [${i+1},${j+1}] está vazio.`);
+                            input.focus();
+                            return null;
+                        }
+                        matrix[i][j] = value;
+                    }
+                }
+                return matrix;
+            };
+            
+            const determinant3x3 = (m) => {
+                return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+                       m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+                       m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+            };
+
+            const mod = (n, m) => ((n % m) + m) % m;
+            
+            const gcd = (a, b) => (b === 0) ? a : gcd(b, a % b);
+
+            const modInverse = (a, m) => {
+                a = mod(a, m);
+                for (let x = 1; x < m; x++) {
+                    if (mod(a * x, m) === 1) {
+                        return x;
+                    }
+                }
+                return null; // No inverse exists
+            };
+            
+            // --- Lógica da Etapa 4: Verificar Invertibilidade ---
+            const checkInvertibleBtn = document.getElementById('checkInvertibleBtn');
+            const invertibleResult = document.getElementById('invertibleResult');
+
+            checkInvertibleBtn.addEventListener('click', () => {
+                const matrix = getMatrixValues('m4_', 3, 3);
+                if (!matrix) return;
+
+                const det = determinant3x3(matrix);
+                const detMod26 = mod(Math.round(det), 26);
+
+                invertibleResult.hidden = false;
+                if (gcd(detMod26, 26) !== 1) {
+                    invertibleResult.textContent = `O determinante desta matriz é ${detMod26}. A matriz não possui inversa módulo 26. Para que haja inversa, o determinante precisa ser coprimo com 26.`;
+                    invertibleResult.className = 'text-center p-3 rounded-lg text-sm font-medium bg-red-100 text-red-700';
+                } else {
+                    invertibleResult.textContent = `O determinante desta matriz é ${Math.round(det)}. A matriz é invertível em módulo 26. Você pode utilizá-la como chave de codificação.`;
+                    invertibleResult.className = 'text-center p-3 rounded-lg text-sm font-medium bg-green-100 text-green-700';
+                }
+            });
+            
+            // --- Lógica da Etapa 6: Calcular Inversa (MOD 26) ---
+            const calcInverseBtn = document.getElementById('calcInverseBtn');
+            const clearInverseBtn = document.getElementById('clearInverseBtn');
+            const inverseResultStatus = document.getElementById('inverseResultStatus');
+            const inverseMatrixResultContainer = document.getElementById('inverseMatrixResult');
+
+            calcInverseBtn.addEventListener('click', () => {
+                try {
+                    const matrix = getMatrixValues('m6_', 3, 3);
+                    if (!matrix) return;
+
+                    inverseResultStatus.hidden = false;
+                    const det = determinant3x3(matrix);
+                    const detMod26 = mod(Math.round(det), 26);
+                    
+                    if (gcd(detMod26, 26) !== 1) {
+                        inverseResultStatus.textContent = "A matriz digitada não é invertível!";
+                        inverseResultStatus.className = 'text-center p-3 rounded-lg text-sm font-medium bg-red-100 text-red-700';
+                        const resultInputs = inverseMatrixResultContainer.getElementsByTagName('input');
+                        for(let input of resultInputs) { input.value = ''; }
+                        return;
+                    }
+
+                    const detInvMod26 = modInverse(detMod26, 26);
+                    const adjugate = [[], [], []];
+
+                    adjugate[0][0] = (matrix[1][1] * matrix[2][2] - matrix[2][1] * matrix[1][2]);
+                    adjugate[0][1] = (matrix[0][2] * matrix[2][1] - matrix[0][1] * matrix[2][2]);
+                    adjugate[0][2] = (matrix[0][1] * matrix[1][2] - matrix[0][2] * matrix[1][1]);
+                    adjugate[1][0] = (matrix[1][2] * matrix[2][0] - matrix[1][0] * matrix[2][2]);
+                    adjugate[1][1] = (matrix[0][0] * matrix[2][2] - matrix[0][2] * matrix[2][0]);
+                    adjugate[1][2] = (matrix[1][0] * matrix[0][2] - matrix[0][0] * matrix[1][2]);
+                    adjugate[2][0] = (matrix[1][0] * matrix[2][1] - matrix[2][0] * matrix[1][1]);
+                    adjugate[2][1] = (matrix[2][0] * matrix[0][1] - matrix[0][0] * matrix[2][1]);
+                    adjugate[2][2] = (matrix[0][0] * matrix[1][1] - matrix[1][0] * matrix[0][1]);
+                    
+                    const inverseMod26 = [[], [], []];
+                    for (let i = 0; i < 3; i++) {
+                        for (let j = 0; j < 3; j++) {
+                           inverseMod26[i][j] = mod(Math.round(adjugate[i][j]) * detInvMod26, 26);
+                        }
+                    }
+                    
+                    const resultInputs = inverseMatrixResultContainer.getElementsByTagName('input');
+                    let count = 0;
+                    for (let i = 0; i < 3; i++) {
+                        for (let j = 0; j < 3; j++) {
+                           resultInputs[count++].value = inverseMod26[i][j];
+                        }
+                    }
+                    
+                    inverseResultStatus.textContent = 'Matriz inversa (mod 26) calculada com sucesso.';
+                    inverseResultStatus.className = 'text-center p-3 rounded-lg text-sm font-medium bg-green-100 text-green-700';
+
+                } catch (error) {
+                    console.error("Erro ao calcular inversa:", error);
+                    inverseResultStatus.textContent = 'Ocorreu um erro. Verifique os valores inseridos.';
+                    inverseResultStatus.className = 'text-center p-3 rounded-lg text-sm font-medium bg-red-100 text-red-700';
+                }
+            });
+            
+            clearInverseBtn.addEventListener('click', () => {
+                const inputs = document.getElementById('etapa6').getElementsByTagName('input');
+                for(let input of inputs) { input.value = ''; }
+                inverseResultStatus.textContent = '';
+                inverseResultStatus.className = 'text-center p-3 rounded-lg text-sm font-medium';
+                inverseResultStatus.hidden = true;
+            });
+
+            // --- Lógica da Etapa 7: Produto de Matrizes ---
+            const calcProductBtn = document.getElementById('calcProductBtn');
+            const clearProductBtn = document.getElementById('clearProductBtn');
+
+            calcProductBtn.addEventListener('click', () => {
+                const matrixA = getMatrixValues('m7_A', 3, 3);
+                if (!matrixA) return;
+
+                const matrixB = getMatrixValues('m7_B', 3, 1);
+                if (!matrixB) return;
+
+                const resultMatrix = [[0], [0], [0]];
+
+                for (let i = 0; i < 3; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < 3; j++) {
+                        sum += matrixA[i][j] * matrixB[j][0];
+                    }
+                    resultMatrix[i][0] = mod(Math.round(sum), 26);
+                }
+
+                document.getElementById('m7_R00').value = resultMatrix[0][0];
+                document.getElementById('m7_R10').value = resultMatrix[1][0];
+                document.getElementById('m7_R20').value = resultMatrix[2][0];
+            });
+
+            clearProductBtn.addEventListener('click', () => {
+                const inputs = document.getElementById('etapa7').getElementsByTagName('input');
+                for (let input of inputs) {
+                    input.value = '';
+                }
+            });
+
+            // --- Lógica do Apêndice: Decodificar ---
+            const decodeBtn = document.getElementById('decodeBtn');
+            const clearDecodeBtn = document.getElementById('clearDecodeBtn');
+            const encodedMessageEl = document.getElementById('encodedMessage');
+            const decodedMessageEl = document.getElementById('decodedMessage');
+            
+            const createHearts = () => {
+                const container = document.getElementById('hearts-container');
+                if (!container) return;
+
+                const numberOfHearts = 20;
+                for (let i = 0; i < numberOfHearts; i++) {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '❤️';
+                    heart.classList.add('heart');
+
+                    heart.style.left = `${Math.random() * 100}vw`;
+                    heart.style.animationDuration = `${Math.random() * 2 + 3}s`; // 3s a 5s
+                    heart.style.animationDelay = `${Math.random() * 2}s`;
+                    heart.style.fontSize = `${Math.random() * 1.5 + 1}rem`; // 1rem a 2.5rem
+                    
+                    container.appendChild(heart);
+
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 5000); // Limpa o coração após a animação
+                }
+            };
+
+            decodeBtn.addEventListener('click', () => {
+                const message = encodedMessageEl.value.toUpperCase().replace(/[^A-Z]/g, '');
+                const decodingMatrix = getMatrixValues('mD_', 3, 3);
+
+                if (!decodingMatrix) return;
+                if (!message) {
+                    alert('Por favor, insira a mensagem codificada.');
+                    return;
+                }
+
+                // Pad message if necessary
+                let paddedMessage = message;
+                while (paddedMessage.length % 3 !== 0) {
+                    paddedMessage += 'X'; // Pad with X
+                }
+
+                const messageNumbers = [];
+                for (let i = 0; i < paddedMessage.length; i++) {
+                    messageNumbers.push(paddedMessage.charCodeAt(i) - 65);
+                }
+
+                let decodedText = '';
+                for (let i = 0; i < messageNumbers.length; i += 3) {
+                    const vector = [messageNumbers[i], messageNumbers[i+1], messageNumbers[i+2]];
+                    const resultVector = [0, 0, 0];
+
+                    // Matrix-vector multiplication
+                    for(let row = 0; row < 3; row++) {
+                        let sum = 0;
+                        for(let col = 0; col < 3; col++) {
+                            sum += decodingMatrix[row][col] * vector[col];
+                        }
+                        resultVector[row] = mod(Math.round(sum), 26);
+                    }
+
+                    for(let j = 0; j < 3; j++) {
+                        decodedText += String.fromCharCode(resultVector[j] + 65);
+                    }
+                }
+                
+                decodedMessageEl.textContent = decodedText;
+
+                // ** A MÁGICA ACONTECE AQUI **
+                if (decodedText.toUpperCase().includes('BARBARA')) {
+                    createHearts();
+                }
+            });
+
+            clearDecodeBtn.addEventListener('click', () => {
+                encodedMessageEl.value = '';
+                decodedMessageEl.textContent = '';
+                const inputs = document.getElementById('apendice').getElementsByTagName('input');
+                for (let input of inputs) {
+                    input.value = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
